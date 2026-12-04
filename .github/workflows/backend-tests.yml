@@ -16,9 +16,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Validate backend syntax and JSON fixtures
+      - name: Validate all tracked JavaScript modules and JSON fixtures
         run: |
-          node --check server.mjs
+          git ls-files -z '*.mjs' | xargs -0 -r -n 1 node --check
           node -e "for (const f of ['knowledge.json','catalog.json']) JSON.parse(require('node:fs').readFileSync(f, 'utf8'))"
       - name: Test backend without production credentials
         run: npm test
