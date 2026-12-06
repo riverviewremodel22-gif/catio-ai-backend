@@ -50,11 +50,11 @@ test('only verified catalog projects can be referenced by a lead', async () => {
   let calls = 0;
   const service = createLeadService({
     env,
-    catalog: { cmsProjects: [{ cmsId: 'private-project', verified: false }] },
+    catalog: { cmsProjects: [{ cmsId: 'a3c19e70-541d-4c7e-9a25-8e81fb7d93b4', verified: false }] },
     fetchImpl: async () => { calls++; throw Error('Unexpected external request'); }
   });
   await assert.rejects(
-    service.submit({ ...valid, referenceProjectId: 'private-project' }),
+    service.submit({ ...valid, referenceProjectId: 'a3c19e70-541d-4c7e-9a25-8e81fb7d93b4' }),
     { code: 'UNKNOWN_REFERENCE_PROJECT' }
   );
   assert.equal(calls, 0);
