@@ -31,6 +31,6 @@ test('HTTP chat starts, enforces origin/consent and sends corrected knowledge to
   const response=await post({message:'What does a catio cost?'});
   assert.equal(response.status,200);
   const {reply}=await response.json();
-  for (const expected of ['"custom":8000','"window":8000','"freestanding":8000','"patioConversion":12000','"signature":30000','"consultationUSD":120','"freestandingPerSqFtUSD":[135,145]','at most two short questions','has not been saved or sent']) assert.ok(reply.includes(expected),expected);
+  for (const expected of ['"custom":8000','"window":8000','"freestanding":8000','"patioConversion":12000','"signature":30000','"consultationUSD":120','"freestandingPerSqFtUSD":[135,145]','Contact information is optional in this preview','Lead storage, CRM submission, calendar availability, bookings, payment and order lookup/resend are disconnected']) assert.ok(reply.includes(expected),expected);
   assert.equal((await post({message:'Photo',photo:'data:image/png;base64,AAAA',photoConsent:true})).status,200);
 });
