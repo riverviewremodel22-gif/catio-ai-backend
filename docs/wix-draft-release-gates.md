@@ -4,7 +4,7 @@ Scope: **The Catio Company 2** only, Wix site ID `148bc4c3-3959-451e-a251-634f05
 
 ## Current verified boundaries
 - Wix site context reports **Draft**, Velo enabled; this is not a published deployment.
-- `package.json` runs `node --test` via `npm test`; the workflow on this branch validates `server.mjs` syntax and both JSON fixtures before tests. Passing CI has **not** been verified by this document.
+- `package.json` runs `node --test` via `npm test`; the workflow on this branch validates **all tracked `.mjs` files** and both JSON fixtures before tests. GitHub Actions run [#77](https://github.com/riverviewremodel22-gif/catio-ai-backend/actions/runs/47871620687) for commit `b1c2d8da76aebea9eaf4a8f1e38e3ccb37056d00` completed successfully (8 Dec 2026 verification): syntax/JSON validation and the `npm test` step both passed. This confirms that commit only, not subsequent changes or Wix integration.
 - `createLeadService` defaults to disabled. It requires all three: `WIX_DRAFT_LEADS_ENABLED=true`, `WIX_SITE_ID` equal to the exact draft ID, and a private `WIX_DRAFT_API_KEY`.
 - The service rejects missing explicit consent, invalid request IDs, and photo references/uploads. It checks `CatioLeadIntake` collection permissions before attempting contact and lead writes.
 - The CRM contact and CMS item writes are **not transactional**. A partial failure can leave a contact without a lead; the service reports partial failure and must not be automatically retried.
@@ -19,4 +19,4 @@ Scope: **The Catio Company 2** only, Wix site ID `148bc4c3-3959-451e-a251-634f05
 7. Keep production disabled until a separate explicit deployment approval and operational security review.
 
 ## Safe next engineering task
-Add mocked integration tests for the nontransactional failure case: CRM contact creation succeeds, CMS insertion fails, API reports `partial: true`, and no automatic retry or success receipt occurs. No Wix credentials or real customer data required.
+Review the existing mocked partial-failure and permission-boundary tests for coverage gaps; do not duplicate tests already committed. Next, perform **read-only** verification of the actual draft `CatioLeadIntake` CMS schema and permissions. No Wix credentials or real customer data should be used in development tests.
