@@ -20,3 +20,12 @@ Scope: **The Catio Company 2** only, Wix site ID `148bc4c3-3959-451e-a251-634f05
 
 ## Safe next engineering task
 Review the existing mocked partial-failure and permission-boundary tests for coverage gaps; do not duplicate tests already committed. Next, perform **read-only** verification of the actual draft `CatioLeadIntake` CMS schema and permissions. No Wix credentials or real customer data should be used in development tests.
+
+## Read-only Wix CMS audit — 9 Dec 2026
+- Target confirmed: draft site `148bc4c3-3959-451e-a251-634f05e36d41` (Wix context: Draft, Velo enabled). No data items, contacts, or client records were retrieved or changed.
+- `GET /data/v2/collections/CatioLeadIntake` returned HTTP 200. Display name: **Catio Lead Intake (Private)**. Schema includes contact name, email, phone, street address, ZIP, project specifications, consent timestamps, private photo reference field, CRM contact ID, retention review date, and other workflow fields. Treat all lead data as sensitive; never expose this collection publicly.
+- **Important discrepancy requiring investigation:** the collection metadata's `permissions` object reported `read/insert/update/remove: ADMIN`, whereas the dedicated `GET /wix-data/v1/permissions?data_collection_id=CatioLeadIntake` returned HTTP 200 with `itemRead/itemInsert/itemUpdate/itemRemove: CMS_EDITOR` and `specialPermissions: []`. Both are restrictive-looking, but they are **not identical**. Do not treat this audit as a definitive effective-permissions clearance until the two representations and the backend's expectations are reconciled against Wix documentation.
+- The literal ID `Catio Projects` returned HTTP 404 (`WDE0025`) for both collection metadata and permissions. This does **not** prove the projects collection is absent: its actual collection ID may differ from its display name. Resolve its ID using a read-only collections listing before checking fields or synchronizing projects.
+- No writes or integration flags were enabled. No real customer data was used. GitHub Actions run #77 verifies the earlier commit only; the documentation-only update below is not a new test run.
+
+**Next gate:** resolve the permissions representation discrepancy and actual project collection ID by read-only checks; then verify `Catio Projects` public field allowlist before any CRM/CMS test write. Keep `WIX_DRAFT_LEADS_ENABLED` off.
