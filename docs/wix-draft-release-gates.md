@@ -29,3 +29,12 @@ Review the existing mocked partial-failure and permission-boundary tests for cov
 - No writes or integration flags were enabled. No real customer data was used. GitHub Actions run #77 verifies the earlier commit only; the documentation-only update below is not a new test run.
 
 **Next gate:** resolve the permissions representation discrepancy and actual project collection ID by read-only checks; then verify `Catio Projects` public field allowlist before any CRM/CMS test write. Keep `WIX_DRAFT_LEADS_ENABLED` off.
+
+## Read-only CMS collection discovery — 10 Dec 2026
+- Target site reconfirmed as **Draft** with Velo enabled; no changes made in Wix.
+- Official Wix `List Data Collections` endpoint (`GET https://www.wixapis.com/data/v2/collections`) returned HTTP 200, **27 of 27 collections** (offset 0, total 27).
+- Resolved the actual project collection ID: **`CatioProjects`** (display name **Catio Projects**). The prior 404 resulted from requesting the display name with a space rather than this ID; it did not indicate an absent collection.
+- `CatioProjects` metadata lists `read: ANYONE` and `insert/update/remove: ADMIN`. Its schema includes `testimonial`, `testimonialApproved`, `photoGallery`, `originalUrl`, `sourceCollection`, and `sourceItemId`; public-read permissions mean content must be reviewed carefully before inserting or publishing any project. The listing does **not** establish which records are public or whether any contain client information; no items were read.
+- `CatioLeadIntake` remains listed with metadata permissions `ADMIN` for all four operations. The earlier difference from dedicated permissions API (`CMS_EDITOR`) remains unresolved. No write clearance granted.
+- Next: read-only inspect `CatioProjects` dedicated permissions and confirm an explicit public-field allowlist, especially testimonials, photo consent, and source identifiers. Reconcile both permission representations before any test write.
+- No CMS items, contacts, or personal information were retrieved; no production changes or integrations were activated.
