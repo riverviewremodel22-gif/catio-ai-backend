@@ -38,3 +38,11 @@ Review the existing mocked partial-failure and permission-boundary tests for cov
 - `CatioLeadIntake` remains listed with metadata permissions `ADMIN` for all four operations. The earlier difference from dedicated permissions API (`CMS_EDITOR`) remains unresolved. No write clearance granted.
 - Next: read-only inspect `CatioProjects` dedicated permissions and confirm an explicit public-field allowlist, especially testimonials, photo consent, and source identifiers. Reconcile both permission representations before any test write.
 - No CMS items, contacts, or personal information were retrieved; no production changes or integrations were activated.
+
+## Read-only project permissions verification — 11 Dec 2026
+- Reconfirmed site `148bc4c3-3959-451e-a251-634f05e36d41` is **Draft**, with Velo enabled.
+- Dedicated Wix Data Permissions API `GET /wix-data/v1/permissions?data_collection_id=CatioProjects` returned **HTTP 200**: `itemRead: ANYONE`, `itemInsert: CMS_EDITOR`, `itemUpdate: CMS_EDITOR`, `itemRemove: CMS_EDITOR`, `specialPermissions: []`.
+- The collection metadata previously reported `read: ANYONE` and writes `ADMIN`. The two permission representations differ for writes; do **not** interpret them as interchangeable or grant write clearance. The dedicated permissions API confirms that project items are configured for public reading, but it does not certify their contents as safe to expose.
+- Proposed *application-level* public projection (not implemented): explicitly select only approved project title, general description, dimensions, catio type, and approved image URLs. Do not automatically expose `testimonial`, `testimonialApproved`, `originalUrl`, `sourceCollection`, `sourceItemId`, owner/contact information, precise client addresses, or raw CMS item objects. Include testimonials and photos only after documented consent and content review.
+- No CMS items or client records were read; no permissions were changed. No integration flags, publishing, payments, bookings, or messaging were activated. No new `npm test` run was performed for this documentation-only update.
+- **Next gate:** reconcile metadata `ADMIN` versus dedicated `CMS_EDITOR` semantics using Wix documentation; inspect the backend's project response serialization and enforce an explicit allowlist with synthetic-data tests before exposing any project content.
