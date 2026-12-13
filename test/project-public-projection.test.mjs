@@ -37,3 +37,19 @@ test('unverified and off-domain CMS records never enter public matches',()=>{
   ]},{query:'patio bridge'});
   assert.deepEqual(result.projects.map(p=>p.projectId),['synthetic-approved']);
 });
+
+test('project URLs with tracking, fragments, credentials or alternate ports are excluded',()=>{
+  const urls=[
+    'https://www.thecatiocompany.com/items/patio?email=private%40example.invalid',
+    'https://www.thecatiocompany.com/items/patio#private',
+    'https://user:secret@www.thecatiocompany.com/items/patio',
+    'https://www.thecatiocompany.com:8443/items/patio',
+    'https://www.thecatiocompany.com.evil.invalid/items/patio',
+    'not-a-url'
+  ];
+  const result=findSimilarProjects({cmsProjects:urls.map((sourceUrl,i)=>({
+    ...safe,cmsId:'unsafe-'+i,sourceUrl
+  }))},{query:'patio bridge'});
+  assert.deepEqual(result.projects,[]);
+  assert.equal(result.needsDetails,true);
+});
