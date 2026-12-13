@@ -44,6 +44,20 @@ function matchingTags(project) {
   const features = Object.entries(featureSynonyms).filter(([,variants]) => variants.some(x => includesPhrase(content,x))).map(([key]) => key);
   return {content, types, features};
 }
+function isApprovedProjectUrl(value) {
+  if (typeof value !== "string") return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" &&
+      url.hostname === "www.thecatiocompany.com" &&
+      url.port === "" &&
+      url.username === "" && url.password === "" &&
+      url.pathname !== "/" &&
+      url.search === "" && url.hash === "";
+  } catch {
+    return false;
+  }
+}
 export function findSimilarProjects(catalog, input = {}) {
   if (!catalog || !Array.isArray(catalog.cmsProjects)) throw new TypeError("Invalid project catalog");
   const query = String(input.query ?? "").trim().slice(0, 300);
@@ -52,7 +66,7 @@ export function findSimilarProjects(catalog, input = {}) {
   const limit = Math.min(5,Math.max(1,Number.isInteger(input.limit) ? input.limit : 3));
   const viable = catalog.cmsProjects.filter(p =>
     p && typeof p.cmsId === "string" &&
-    typeof p.name === "string" && /^https:\/\/www\.thecatiocompany\.com\//.test(p.sourceUrl ?? "") &&
+    typeof p.name === "string" && isApprovedProjectUrl(p.sourceUrl) &&
     p.verified === true
   );
   const reference = referenceId ? viable.find(p => p.cmsId === referenceId) : null;
