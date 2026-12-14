@@ -46,3 +46,9 @@ Review the existing mocked partial-failure and permission-boundary tests for cov
 - Proposed *application-level* public projection (not implemented): explicitly select only approved project title, general description, dimensions, catio type, and approved image URLs. Do not automatically expose `testimonial`, `testimonialApproved`, `originalUrl`, `sourceCollection`, `sourceItemId`, owner/contact information, precise client addresses, or raw CMS item objects. Include testimonials and photos only after documented consent and content review.
 - No CMS items or client records were read; no permissions were changed. No integration flags, publishing, payments, bookings, or messaging were activated. No new `npm test` run was performed for this documentation-only update.
 - **Next gate:** reconcile metadata `ADMIN` versus dedicated `CMS_EDITOR` semantics using Wix documentation; inspect the backend's project response serialization and enforce an explicit allowlist with synthetic-data tests before exposing any project content.
+
+## CI verification — 14 Dec 2026
+- Verified GitHub Actions **run #84** (`49133118161`) for commit `be87615e8948b63d5db444ac85d5195bc8fbc56f`: status `completed`, conclusion `success` ([run](https://github.com/riverviewremodel22-gif/catio-ai-backend/actions/runs/49133118161)).
+- The `unit-tests` job succeeded. Both `Validate all tracked JavaScript modules and JSON fixtures` and `Test backend without production credentials` completed successfully. This covers the URL-regression tests committed on 13 Dec, but **does not** validate Wix runtime behavior, effective CMS permissions, or any later commit.
+- No client data or credentials were used in this verification. `WIX_DRAFT_LEADS_ENABLED` must remain disabled; no Wix/production release clearance is implied.
+- Next: reconcile Wix `ADMIN` versus `CMS_EDITOR` permission representations against official documentation before enabling any CMS/CRM writes.
