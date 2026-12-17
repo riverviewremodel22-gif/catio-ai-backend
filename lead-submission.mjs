@@ -49,7 +49,7 @@ export function createLeadService({ env = process.env, fetchImpl = fetch, catalo
       let contactCreated = false;
       try {
         const { dataPermissions: permissions } = await request('/wix-data/v1/permissions?data_collection_id=CatioLeadIntake');
-        if (!permissions || ['itemRead', 'itemInsert', 'itemUpdate', 'itemRemove'].some(key => permissions[key] !== 'CMS_EDITOR') || permissions.specialPermissions?.length) throw new SubmissionError(503, 'PRIVATE_STORAGE_NOT_VERIFIED');
+        if (!permissions || ['itemRead', 'itemInsert', 'itemUpdate', 'itemRemove'].some(key => permissions[key] !== 'CMS_EDITOR') || !Array.isArray(permissions.specialPermissions) || permissions.specialPermissions.length !== 0) throw new SubmissionError(503, 'PRIVATE_STORAGE_NOT_VERIFIED');
         const contactResult = await request('/contacts/v5/contacts', 'POST', {
           contact: { name: { first: lead.contactName }, email: { email: lead.email }, locale: payload.language === 'es' ? 'es-US' : 'en-US' },
           allowDuplicates: false
