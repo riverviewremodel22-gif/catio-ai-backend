@@ -28,7 +28,7 @@ test('contact consent, valid details and known project references are required b
   assert.equal(m.calls.length, 0);
 });
 test('private permissions are checked before creating contacts or records', async () => {
-  for (const permissions of [{ itemRead: 'ANYONE' }, { itemInsert: 'SITE_MEMBER' }, { specialPermissions: [{ anyone: true }] }]) {
+  for (const permissions of [{ itemRead: 'ANYONE' }, { itemInsert: 'SITE_MEMBER' }, { specialPermissions: [{ anyone: true }] }, { specialPermissions: undefined }, { specialPermissions: null }, { specialPermissions: {} }, { specialPermissions: '' }, { itemUpdate: 'ANYONE' }, { itemRemove: 'ANYONE' }]) {
     const m = mock({ permissions }), service = createLeadService({ env, ...m });
     await assert.rejects(service.submit(valid), { code: 'PRIVATE_STORAGE_NOT_VERIFIED' });
     assert.equal(m.calls.length, 1);
