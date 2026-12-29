@@ -33,6 +33,7 @@ export function createLeadService({ env = process.env, fetchImpl = fetch, catalo
       if (payload?.contactConsent !== true || payload?.consentVersion !== CONSENT_VERSION) throw new SubmissionError(400, 'CONTACT_CONSENT_REQUIRED');
       if (!['en', 'es'].includes(payload.language)) throw new SubmissionError(400, 'INVALID_LANGUAGE');
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(payload.requestId || '')) throw new SubmissionError(400, 'INVALID_REQUEST_ID');
+      const requestId = payload.requestId.toLowerCase();
       // Private photo storage is intentionally unavailable. Do not accept invented IDs.
       if (payload.photoReferenceIds || payload.photo || payload.clientPhotoReferences) throw new SubmissionError(400, 'PHOTO_STORAGE_NOT_CONNECTED');
       const validated = validateLeadIntake(payload);
@@ -43,9 +44,9 @@ export function createLeadService({ env = process.env, fetchImpl = fetch, catalo
       if (lead.referenceProjectId && !reference) throw new SubmissionError(400, 'UNKNOWN_REFERENCE_PROJECT');
       const now = Date.now();
       for (const [id, entry] of completed) if (now - entry.time > 15 * 60000) completed.delete(id);
-      if (completed.has(payload.requestId)) return completed.get(payload.requestId).receipt;
-      if (pending.has(payload.requestId) || pending.size >= 50) throw new SubmissionError(409, 'REQUEST_IN_PROGRESS');
-      pending.add(payload.requestId);
+      if (completed.has(requestId)) return completed.get(requestId).receipt;
+      if (pending.has(requestId) || pending.size >= 50) throw new SubmissionError(409, 'REQUEST_IN_PROGRESS');
+      pending.add(requestId);
       let contactCreated = false;
       try {
         const { dataPermissions: permissions } = await request('/wix-data/v1/permissions?data_collection_id=CatioLeadIntake');
@@ -70,14 +71,14 @@ export function createLeadService({ env = process.env, fetchImpl = fetch, catalo
         if (result.dataItem?.id !== receiptId || result.dataItem?.data?.crmContactId !== contact.id) throw new SubmissionError(502, 'LEAD_CONFIRMATION_MISSING', true);
         const receipt = { saved: true, receiptId, crmSynced: true, booked: false, paid: false };
         if (completed.size >= 1000) completed.delete(completed.keys().next().value);
-        completed.set(payload.requestId, { time: now, receipt });
+        completed.set(requestId, { time: now, receipt });
         return receipt;
       } catch (error) {
         // Contact and request writes are not transactional. Never claim full success
         // or auto-retry a partial failure. Staff must reconcile before resubmission.
         if (error instanceof SubmissionError) { error.partial ||= contactCreated; throw error; }
         throw new SubmissionError(502, 'LEAD_SERVICE_UNAVAILABLE', contactCreated);
-      } finally { pending.delete(payload.requestId); }
+      } finally { pending.delete(requestId); }
     }
   };
 }
